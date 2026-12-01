@@ -92,6 +92,7 @@ ok(src.includes("logAction"), "operation logging");
 ok(src.includes("hashchange") && src.includes("syncHash"), "hash route sync in source");
 ok(src.includes("isValidRoute") && src.includes("ROUTES"), "route whitelist in source");
 ok(src.includes("pushState") && src.includes("hashchange"), "history stack push/back in source");
+ok(src.includes("!hashRoute"), "hash route takes priority over tour resume on refresh");
 ok(fs.existsSync(path.join(root, "sw.js")), "service worker file present");
 ok(fs.readFileSync(path.join(root, "index.html"), "utf8").includes("serviceWorker.register"), "SW registered in index.html");
 
