@@ -1,6 +1,6 @@
 {
   "name": "wyerpmn-clerk-sandbox",
-  "version": "1.0.0",
+  "version": "5.1.3",
   "private": true,
   "description": "进销存单证实训沙盘（纯前端、零依赖）",
   "scripts": {
