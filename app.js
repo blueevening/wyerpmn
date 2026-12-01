@@ -580,11 +580,14 @@
       return true;
     } catch (e) {
       lastSaveFailAt = Date.now();
+      const quotaFull = e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED");
       alertBox(
         "warn",
-        "本地存储写入失败",
-        "本次修改没有保存成功。浏览器 localStorage 空间不足或被禁用。",
-        "当前数据约 " + dbSizeKB() + " KB。请先「导出整库备份」，再清理浏览器存储或重置数据后重试。"
+        quotaFull ? "本地存储空间已满" : "本地存储写入失败",
+        quotaFull
+          ? "浏览器 localStorage 配额已用完，本次修改没有保存成功。"
+          : "本次修改没有保存成功，浏览器 localStorage 可能被禁用或出现异常。",
+        "当前数据约 " + dbSizeKB() + " KB。请先「导出整库备份」保存到磁盘，再清理浏览器存储或重置数据后重试。"
       );
       return false;
     }
@@ -5084,7 +5087,7 @@
     a.download = "文员ERP整库备份_" + fmtD(today) + ".json";
     a.click();
     URL.revokeObjectURL(a.href);
-    alertBox("ok", "备份已导出", "整库 JSON 已下载。", "含全部单据、库存、流水、任务进度与日志。");
+    alertBox("ok", "备份已导出", "整库 JSON 已下载。", "文件含全部单据、库存、流水、任务进度与日志等业务数据，请妥善保管，勿在公开渠道分享或随意外传。");
   }
 
   function importBackupFile(file) {
