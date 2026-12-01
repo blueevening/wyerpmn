@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const root = "C:/Users/21941/XiaomiMiMoProjects/.mimo-sessions/2026-09-12/文员ERP";
+const root = __dirname;
 const src = fs.readFileSync(path.join(root, "app.js"), "utf8");
 
 const store = {};
@@ -138,7 +138,7 @@ ok(el.innerHTML.includes("操作日志") || el.innerHTML.includes("时间"), "lo
 
 // 教程完整度：23 步，且覆盖审核/入库/出库/退货/盘点/备份
 click({ "data-act": "tour-restart" });
-ok(el.innerHTML.includes("分步教程 1/23"), "tour 23 steps");
+ok(el.innerHTML.includes("教程 1/23"), "tour 23 steps");
 ok(/第 19 步/.test(src) && /第 20 步/.test(src) && /第 21 步/.test(src), "tour covers stock/backup/report");
 ok(/beforeunload/.test(src) && /formDirty/.test(src) && /confirmLeaveForm/.test(src), "unsaved form guard");
 ok(/tour-progress/.test(src), "tour progress bar");

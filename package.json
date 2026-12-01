@@ -1,0 +1,10 @@
+{
+  "name": "wyerpmn-clerk-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "进销存单证实训沙盘（纯前端、零依赖）",
+  "scripts": {
+    "test": "node smoke-test.js",
+    "smoke": "node smoke-test.js"
+  }
+}
