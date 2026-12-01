@@ -226,11 +226,13 @@ img, svg { max-width: 100%; }
 }
 
 /* 二级菜单条 */
+/* 桌面端：二级导航统一由左侧 .side 承担，隐藏顶部重复的 .subbar；
+   移动端（≤680px）在媒体查询中恢复 .subbar 横向滚动条 */
 .subbar {
   height: 36px;
   background: var(--bar);
   border-bottom: 1px solid var(--line);
-  display: flex;
+  display: none;
   align-items: center;
   gap: 4px;
   padding: 0 12px;
@@ -304,6 +306,32 @@ img, svg { max-width: 100%; }
   border-left-color: var(--primary);
 }
 .side-item.danger-item { color: var(--danger); margin-top: auto; }
+
+/* 侧栏底部文员权限说明（桌面端承接原顶部二级条内的提示；移动端侧栏隐藏） */
+.side-perm {
+  margin-top: auto;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-4);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+/* 跳到主要内容（键盘 Tab 首项可见） */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -64px;
+  z-index: 9999;
+  padding: 8px 16px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: top .2s ease;
+}
+.skip-link:focus { top: 12px; }
 
 /* 内容区 */
 .content {
@@ -1156,8 +1184,9 @@ img, svg { max-width: 100%; }
   .menubar::-webkit-scrollbar { display: none; }
   .menubar .mi { flex-shrink: 0; padding: 10px 14px; white-space: nowrap; }
 
-  /* 二级菜单横向滚动 */
+  /* 二级菜单横向滚动（移动端侧栏隐藏，由本条承担导航） */
   .subbar {
+    display: flex;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;

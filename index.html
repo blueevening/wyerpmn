@@ -12,7 +12,7 @@
   <meta property="og:type" content="website" />
   <link rel="canonical" href="https://blueevening.github.io/wyerpmn/" />
   <meta property="og:url" content="https://blueevening.github.io/wyerpmn/" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231A56DB'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E5%8D%95%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <title>进销存单证实训沙盘 · 文员后台 | 独立实现（非官方）</title>
@@ -29,7 +29,7 @@
     } catch (e) {}
   })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261118c" />
+  <link rel="stylesheet" href="styles.css?v=20261201a" />
   <style>
     /* 首屏骨架：避免 JS 到达后 DOM 重排跳变 */
     #app.booting { display: flex; flex-direction: column; height: 100vh; background: #F5F6F8; }
@@ -52,7 +52,8 @@
   </style>
 </head>
 <body>
-  <div id="app" class="booting" aria-busy="true">
+  <a class="skip-link" href="#app">跳到主要内容</a>
+  <div id="app" class="booting" aria-busy="true" tabindex="-1">
     <div class="sk-bar"></div>
     <div class="sk-menu"></div>
     <div class="sk-body">
@@ -63,7 +64,17 @@
     </div>
   </div>
   <noscript>请启用 JavaScript 后使用本模拟系统。</noscript>
-  <script src="app.js?v=20261118c"></script>
+  <script src="app.js?v=20261201a"></script>
+  <script>
+  /* skip link：拦截原生锚点，避免 #app 写入 hash 触发路由；直接聚焦主容器 */
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest(".skip-link") : null;
+    if (!a) return;
+    e.preventDefault();
+    var app = document.getElementById("app");
+    if (app) { try { app.focus({ preventScroll: true }); } catch (_) { app.focus(); } }
+  });
+  </script>
   <script>
   /* 注册 Service Worker，实现基础离线打开；失败静默忽略，不影响在线使用 */
   if ("serviceWorker" in navigator) {

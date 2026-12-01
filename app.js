@@ -3927,7 +3927,7 @@
         ${step(2, "<b>左侧灰色竖条【二级菜单】</b>：当前模块下的子页面。比如点了「基础资料」，左边就出现商品档案/供应商/客户三个子项。")}
         ${step(3, "<b>右侧白色主区</b>：你要操作的页面。查询条件在上面，列表/表单在下面。")}
         ${step(4, "<b>右上角按钮区</b>：每个列表页右上角都有蓝色【+ 新增 xxx】按钮，这是入口。")}
-        ${tip("想回到首页，点顶部「工作台」，或者左侧菜单最下面的【返回工作台】。")}
+        ${tip("想回到首页，点顶部【工作台】主菜单即可；手机端也可点二级菜单条末尾的【返回工作台】。")}
       `)}
 
       ${sec("s1", "1. 基础资料（商品 / 供应商 / 客户）", `
@@ -5232,13 +5232,34 @@
   }
 
   /* ---------- 整页渲染 ---------- */
+  /* 路由切换后把焦点移到主容器（外层包裹，不改变 render/事件委托）；
+     同路由刷新（如搜索输入触发重渲染）不抢焦点，焦点恢复仍由 renderInner 负责 */
+  let _lastRouteKey = null;
+  let _modalPrevFocus = null;
   function render() {
+    const routeChanged = state.route !== _lastRouteKey;
     try {
       renderInner();
     } catch (e) {
       renderFallback(e);
     }
     syncHash();
+    _lastRouteKey = state.route;
+    if (routeChanged) {
+      const focusMain = () => {
+        const appEl = document.getElementById("app");
+        if (!appEl) return;
+        /* 路由切换后原页面元素已随 innerHTML 重建，统一把焦点移到主容器；
+           同路由刷新（搜索/筛选重渲染）routeChanged=false，不进入此分支，输入焦点由 renderInner 恢复 */
+        try { appEl.focus({ preventScroll: true }); } catch (_) { appEl.focus(); }
+      };
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(focusMain);
+      } else if (typeof setTimeout === "function") {
+        setTimeout(focusMain, 0);
+      }
+      /* 无异步调度的精简测试沙箱中跳过焦点移动，不影响浏览器 */
+    }
   }
 
   function renderInner() {
@@ -5325,7 +5346,6 @@
           .join("")}
         <span class="sep"></span>
         <button class="sb" data-nav="home">返回工作台</button>
-        <span class="home-hint">文员权限：录入 / 查询 / 导出　｜　无财务审核·成本·凭证权限</span>
       </div>
       <div class="shell">
         <aside class="side">
@@ -5344,6 +5364,7 @@
           <button class="side-item" data-act="backup-restore">恢复最近备份</button>
           <input id="backup-file" type="file" accept=".json,application/json" hidden />
           <button class="side-item" data-act="reset-db">重置演示数据</button>
+          <div class="side-perm">文员权限：录入 / 查询 / 导出<br>无财务审核 · 成本 · 凭证权限</div>
         </aside>
         <main class="content">
           <div class="page-hd">
@@ -5406,6 +5427,34 @@
         }
       }, 0);
     } catch (e) { /* 测试环境无 setTimeout，忽略高亮 */ }
+
+    /* 弹窗焦点管理（外层包裹）：打开聚焦主按钮并在弹窗内 Tab 回绕；关闭归还触发元素 */
+    try {
+      const modalAppEl = document.getElementById("app");
+      const mask = modalAppEl ? modalAppEl.querySelector(".mask") : null;
+      if (modal.show && mask) {
+        if (!_modalPrevFocus) _modalPrevFocus = document.activeElement;
+        const okBtn = mask.querySelector(".dlg-ft .btn-primary") || mask.querySelector("button");
+        if (okBtn && typeof okBtn.focus === "function") okBtn.focus();
+        mask.addEventListener("keydown", function (e) {
+          if (e.key !== "Tab") return;
+          const f = Array.prototype.slice.call(
+            mask.querySelectorAll("button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])")
+          );
+          if (!f.length) return;
+          const first = f[0];
+          const last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+      } else if (!modal.show && _modalPrevFocus) {
+        const prev = _modalPrevFocus;
+        _modalPrevFocus = null;
+        if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+          try { prev.focus(); } catch (_) {}
+        }
+      }
+    } catch (e) { /* 焦点管理失败不影响主流程 */ }
   }
 
   /* 渲染异常兜底：避免切换页面后白屏且无任何提示 */
