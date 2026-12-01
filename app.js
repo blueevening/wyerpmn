@@ -1085,6 +1085,7 @@
     state.selectedId = null;
     state.formDirty = false;
     render();
+    syncHash();
     return true;
   }
 
@@ -1138,6 +1139,27 @@
       { id: "rpt-reconcile", label: "往来对账单" },
     ],
   };
+
+  /* ---------- hash 路由（外层包裹，不改变现有 render / 事件委托行为） ---------- */
+  const ROUTES = new Set(
+    Object.keys(SIDE).reduce((acc, k) => acc.concat(SIDE[k].map((x) => x.id)), [])
+  );
+
+  function hashRouteFromLocation() {
+    if (typeof location === "undefined") return "";
+    return String(location.hash || "").replace(/^#\/?/, "");
+  }
+
+  function syncHash() {
+    if (typeof location === "undefined" || typeof history === "undefined") return;
+    const want = "#/" + state.route;
+    if (location.hash !== want) {
+      try { history.replaceState(null, "", want); }
+      catch (e) { try { location.hash = want; } catch (e2) {} }
+    }
+  }
+
+  function isValidRoute(r) { return ROUTES.has(r); }
 
   function menuOf(route) {
     if (route === "home" || route === "tasks" || route === "sys-logs" || route === "manual" || route === "backup-history") return "home";
@@ -5212,6 +5234,7 @@
     } catch (e) {
       renderFallback(e);
     }
+    syncHash();
   }
 
   function renderInner() {
@@ -6199,6 +6222,9 @@
       }
     });
 
+    /* 启动时从 URL hash 恢复路由；教程进行中则以教程步骤为准（保持原逻辑） */
+    const initHashRoute = hashRouteFromLocation();
+    if (isValidRoute(initHashRoute)) state.route = initHashRoute;
     if (db.tourOn && TOUR[db.tourStep || 0]) {
       state.route = TOUR[db.tourStep || 0].route;
     }
@@ -6210,6 +6236,12 @@
             e.preventDefault();
             e.returnValue = "";
           }
+        });
+        window.addEventListener("hashchange", function () {
+          const r = hashRouteFromLocation();
+          if (!isValidRoute(r)) { syncHash(); return; }
+          if (r === state.route) return;
+          if (!go(r)) syncHash();
         });
         const dayTick = () => { if (refreshToday()) render(); };
         window.addEventListener("focus", dayTick);
