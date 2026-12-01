@@ -428,6 +428,7 @@
       tourOn: true,
       tourStep: 0,
       tourDone: false,
+      tourMini: true,
       tourVer: TOUR_VERSION,
     };
   }
