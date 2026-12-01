@@ -2,9 +2,9 @@
    - 核心壳（导航页 / app.js / styles.css）network-first：在线优先拉取最新并回填缓存，离线回退缓存，避免发版后被旧缓存钉住。
    - 其余运行时 GET 资源 cache-first 兜底。
    数据仍存于浏览器 localStorage，SW 只缓存页面壳与静态脚本/样式。 */
-const CACHE = "gjp-erp-pwa-v2";
-const CORE = /(index\.html|app\.js|styles\.css)(\?|$)/;
-const ASSETS = ["./", "./index.html", "./app.js", "./styles.css"];
+const CACHE = "gjp-erp-pwa-v3";
+const CORE = /(index\.html|app\.js|styles\.css|manifest\.webmanifest|icon\.(svg|png))(\?|$)/;
+const ASSETS = ["./", "./index.html", "./app.js", "./styles.css", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
