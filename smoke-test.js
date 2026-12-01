@@ -89,6 +89,10 @@ ok(src.includes("将超卖"), "oversell warning text");
 ok(src.includes("Ctrl+S") || src.includes("ctrlKey"), "keyboard shortcuts");
 ok(src.includes("@media print") || fs.readFileSync(path.join(root, "styles.css"), "utf8").includes("@media print"), "print styles");
 ok(src.includes("logAction"), "operation logging");
+ok(src.includes("hashchange") && src.includes("syncHash"), "hash route sync in source");
+ok(src.includes("isValidRoute") && src.includes("ROUTES"), "route whitelist in source");
+ok(fs.existsSync(path.join(root, "sw.js")), "service worker file present");
+ok(fs.readFileSync(path.join(root, "index.html"), "utf8").includes("serviceWorker.register"), "SW registered in index.html");
 
 // seed
 const raw = store["gjp-erp-clerk-v1"];

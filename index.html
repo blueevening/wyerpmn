@@ -60,5 +60,13 @@
   </div>
   <noscript>请启用 JavaScript 后使用本模拟系统。</noscript>
   <script src="app.js?v=20261118c"></script>
+  <script>
+  /* 注册 Service Worker，实现基础离线打开；失败静默忽略，不影响在线使用 */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+  </script>
 </body>
 </html>
