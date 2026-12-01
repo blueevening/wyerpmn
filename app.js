@@ -6225,8 +6225,10 @@
 
     /* 启动时从 URL hash 恢复路由；教程进行中则以教程步骤为准（保持原逻辑） */
     const initHashRoute = hashRouteFromLocation();
-    if (isValidRoute(initHashRoute)) state.route = initHashRoute;
-    if (db.tourOn && TOUR[db.tourStep || 0]) {
+    const hashRoute = isValidRoute(initHashRoute) ? initHashRoute : null;
+    if (hashRoute) state.route = hashRoute;
+    /* 教程进行中：仅在 URL 未携带具体路由时接管到教程当前步；带 hash 的深链/刷新优先保持当前页 */
+    if (db.tourOn && TOUR[db.tourStep || 0] && !hashRoute) {
       state.route = TOUR[db.tourStep || 0].route;
     }
     /* 刷新/关页前提醒：有未保存表单时让浏览器弹确认 */
