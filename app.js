@@ -1070,7 +1070,7 @@
     } catch (e) {}
   }
 
-  function go(route) {
+  function go(route, push) {
     if (route !== state.route && !confirmLeaveForm()) return false;
     state.route = route;
     state.editProduct = null;
@@ -1085,7 +1085,7 @@
     state.selectedId = null;
     state.formDirty = false;
     render();
-    syncHash();
+    syncHash(push !== false);
     return true;
   }
 
@@ -1150,13 +1150,14 @@
     return String(location.hash || "").replace(/^#\/?/, "");
   }
 
-  function syncHash() {
+  function syncHash(push) {
     if (typeof location === "undefined" || typeof history === "undefined") return;
     const want = "#/" + state.route;
-    if (location.hash !== want) {
-      try { history.replaceState(null, "", want); }
-      catch (e) { try { location.hash = want; } catch (e2) {} }
-    }
+    if (location.hash === want) return;
+    try {
+      if (push) history.pushState(null, "", want);
+      else history.replaceState(null, "", want);
+    } catch (e) { try { location.hash = want; } catch (e2) {} }
   }
 
   function isValidRoute(r) { return ROUTES.has(r); }
@@ -6241,7 +6242,7 @@
           const r = hashRouteFromLocation();
           if (!isValidRoute(r)) { syncHash(); return; }
           if (r === state.route) return;
-          if (!go(r)) syncHash();
+          if (!go(r, false)) syncHash();
         });
         const dayTick = () => { if (refreshToday()) render(); };
         window.addEventListener("focus", dayTick);
