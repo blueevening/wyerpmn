@@ -1084,8 +1084,8 @@
     state.viewDoc = null;
     state.selectedId = null;
     state.formDirty = false;
-    render();
     syncHash(push !== false);
+    render();
     return true;
   }
 
